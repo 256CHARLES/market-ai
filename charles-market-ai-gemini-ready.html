@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CHARLES MARKET AI — Powered by Gemini</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --border: #30363d;
+    --border-strong: #484f58;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --accent: #1f6feb;
+    --accent-hover: #388bfd;
+    --accent-bg: #0d2044;
+    --accent-border: #1f6feb55;
+    --success: #3fb950;
+    --success-bg: #0d2b1b;
+    --success-border: #238636;
+    --danger: #f85149;
+    --danger-bg: #2d1117;
+    --danger-border: #da3633;
+    --warning: #d29922;
+    --warning-bg: #272115;
+    --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --radius: 6px;
+    --radius-lg: 10px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 32px; height: 32px; border-radius: 7px;
+    background: var(--accent); display: flex; align-items: center; justify-content: center;
+  }
+  .logo-icon svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .logo-name { font-size: 15px; font-weight: 600; letter-spacing: 0.06em; color: var(--text); }
+  .logo-version { font-size: 11px; color: var(--text3); font-family: var(--mono); margin-left: 4px; }
+  .status-pill {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--success-bg); border: 1px solid var(--success-border);
+    border-radius: 20px; padding: 3px 10px; font-size: 11px; color: var(--success);
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  /* API KEY BANNER */
+  .api-banner {
+    background: var(--warning-bg);
+    border: 1px solid var(--warning);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .api-banner-text { font-size: 13px; color: var(--warning); flex: 1; min-width: 200px; }
+  .api-banner-text strong { color: var(--text); }
+  .api-key-row { display: flex; gap: 8px; flex: 2; min-width: 280px; }
+  .api-key-input {
+    flex: 1; height: 34px; padding: 0 10px;
+    background: var(--bg3); border: 1px solid var(--border-strong);
+    border-radius: var(--radius); color: var(--text); font-size: 13px;
+    font-family: var(--mono);
+  }
+  .api-key-input:focus { outline: none; border-color: var(--accent); }
+  .api-key-input::placeholder { color: var(--text3); }
+  .save-btn {
+    height: 34px; padding: 0 14px; background: var(--warning); border: none;
+    border-radius: var(--radius); color: #000; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .save-btn:hover { opacity: 0.85; }
+  .api-saved { font-size: 12px; color: var(--success); display: none; align-items: center; gap: 4px; }
+
+  /* SEARCH BAR */
+  .search-section { margin-bottom: 20px; }
+  .search-row { display: flex; gap: 8px; }
+  .search-input {
+    flex: 1; height: 44px; padding: 0 16px;
+    background: var(--bg2); border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg); color: var(--text); font-size: 15px;
+    font-family: var(--sans);
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); }
+  .search-input::placeholder { color: var(--text3); }
+  .search-btn {
+    height: 44px; padding: 0 22px;
+    background: var(--accent); border: none; border-radius: var(--radius-lg);
+    color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 7px; white-space: nowrap;
+  }
+  .search-btn:hover { background: var(--accent-hover); }
+  .search-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* QUICK BUTTONS */
+  .quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .qbtn {
+    height: 28px; padding: 0 11px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 20px; color: var(--text2); font-size: 12px;
+    font-family: var(--mono); cursor: pointer;
+  }
+  .qbtn:hover { border-color: var(--accent); color: var(--accent-hover); }
+
+  /* REPORT */
+  .report { display: flex; flex-direction: column; gap: 14px; }
+
+  .report-hero {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 20px;
+  }
+  .asset-title { font-size: 22px; font-weight: 700; font-family: var(--mono); color: var(--text); }
+  .asset-sub { font-size: 12px; color: var(--text3); margin-top: 4px; font-family: var(--mono); }
+
+  .bias-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 16px; }
+  .bias-card { border-radius: var(--radius); padding: 12px 14px; border: 1px solid var(--border); background: var(--bg3); }
+  .bias-lbl { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
+  .bias-val { font-size: 14px; font-weight: 600; }
+  .bull { background: var(--success-bg); border-color: var(--success-border); }
+  .bull .bias-val { color: var(--success); }
+  .bear { background: var(--danger-bg); border-color: var(--danger-border); }
+  .bear .bias-val { color: var(--danger); }
+  .neut .bias-val { color: var(--text2); }
+  .conf-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .conf-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.8s ease; }
+
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 18px 20px;
+  }
+  .card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .card-icon { font-size: 15px; }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .card-body { font-size: 13px; color: var(--text2); line-height: 1.75; white-space: pre-wrap; }
+
+  .scenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .scenario { border-radius: var(--radius); padding: 14px; border: 1px solid var(--border); }
+  .scenario.s-bull { background: var(--success-bg); border-color: var(--success-border); }
+  .scenario.s-bear { background: var(--danger-bg); border-color: var(--danger-border); }
+  .scenario.s-neut { background: var(--bg3); }
+  .scenario-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 7px; }
+  .s-bull .scenario-lbl { color: var(--success); }
+  .s-bear .scenario-lbl { color: var(--danger); }
+  .s-neut .scenario-lbl { color: var(--text3); }
+  .scenario-txt { font-size: 12px; color: var(--text2); line-height: 1.65; }
+
+  .levels-list { display: flex; flex-direction: column; gap: 5px; }
+  .level-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 12px; background: var(--bg3); border-radius: var(--radius);
+    font-family: var(--mono); font-size: 12px;
+  }
+  .lvl-res { color: var(--danger); }
+  .lvl-sup { color: var(--success); }
+  .lvl-neu { color: var(--text3); }
+  .lvl-val { color: var(--text); font-weight: 600; }
+
+  .risks-list { display: flex; flex-direction: column; gap: 7px; }
+  .risk-row { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; color: var(--text2); }
+  .risk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--warning); flex-shrink: 0; margin-top: 5px; }
+
+  .conclusion {
+    background: var(--accent-bg); border: 1px solid var(--accent-border);
+    border-radius: var(--radius-lg); padding: 18px 20px;
+  }
+  .conclusion .card-title { color: var(--accent-hover); }
+  .conclusion .card-body { color: var(--text); }
+
+  /* STATES */
+  .loading {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 16px; padding: 60px 20px;
+  }
+  .spinner {
+    width: 36px; height: 36px; border: 2px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-msg { font-size: 13px; color: var(--text3); font-family: var(--mono); }
+  .loading-steps { font-size: 11px; color: var(--text3); font-family: var(--mono); text-align: center; line-height: 1.8; }
+
+  .error-box {
+    background: var(--danger-bg); border: 1px solid var(--danger-border);
+    border-radius: var(--radius-lg); padding: 16px; font-size: 13px; color: var(--danger);
+  }
+
+  .empty {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 12px; padding: 80px 20px; color: var(--text3); text-align: center;
+  }
+  .empty-icon { font-size: 48px; opacity: 0.4; }
+  .empty h3 { font-size: 16px; font-weight: 500; color: var(--text2); }
+  .empty p { font-size: 13px; max-width: 380px; line-height: 1.7; }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    margin-top: 32px; padding: 14px 16px;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); font-size: 11px; color: var(--text3);
+    text-align: center; line-height: 1.6;
+  }
+
+  /* SCROLL */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .topbar { padding: 0 14px; }
+    .main { padding: 16px 14px 40px; }
+    .search-btn span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <span class="logo-name">CHARLES MARKET AI</span>
+    <span class="logo-version">v2.0 · Gemini</span>
+  </div>
+  <div class="status-pill">
+    <div class="status-dot"></div>
+    <span>Intelligence Online</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- API KEY -->
+  <div class="api-banner" id="apiBanner">
+    <div class="api-banner-text">
+      <strong>API Key Required</strong> — Enter your Gemini API key to enable live market analysis.
+      Get one at <a href="https://aistudio.google.com" target="_blank" style="color:var(--warning)">aistudio.google.com</a>
+    </div>
+    <div class="api-key-row">
+      <input class="api-key-input" id="apiKeyInput" type="password" placeholder="AIza..." />
+      <button class="save-btn" onclick="saveKey()">Save Key</button>
+    </div>
+    <div class="api-saved" id="apiSaved">✓ Key saved</div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-section">
+    <div class="search-row">
+      <input class="search-input" id="queryInput" type="text"
+        placeholder="Enter any asset: EUR/USD, Gold, Bitcoin, Tesla, S&P 500, Crude Oil..." />
+      <button class="search-btn" id="analyzeBtn" onclick="runAnalysis()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Analyze</span>
+      </button>
+    </div>
+    <div class="quick-row">
+      <button class="qbtn" onclick="setQuery('Analyze EUR/USD')">EUR/USD</button>
+      <button class="qbtn" onclick="setQuery('Analyze XAU/USD Gold')">XAU/USD Gold</button>
+      <button class="qbtn" onclick="setQuery('Analyze Bitcoin BTC/USD')">BTC/USD</button>
+      <button class="qbtn" onclick="setQuery('Analyze S&P 500 SPX')">S&P 500</button>
+      <button class="qbtn" onclick="setQuery('Analyze GBP/USD')">GBP/USD</button>
+      <button class="qbtn" onclick="setQuery('Analyze GBP/JPY')">GBP/JPY</button>
+      <button class="qbtn" onclick="setQuery('Analyze Crude Oil WTI')">Crude Oil</button>
+      <button class="qbtn" onclick="setQuery('Analyze NASDAQ 100 NQ')">NASDAQ</button>
+      <button class="qbtn" onclick="setQuery('Analyze Ethereum ETH/USD')">ETH/USD</button>
+      <button class="qbtn" onclick="setQuery('Analyze Silver XAG/USD')">XAG/USD Silver</button>
+      <button class="qbtn" onclick="setQuery('Analyze DAX Germany 40')">DAX</button>
+      <button class="qbtn" onclick="setQuery('Analyze AUD/USD')">AUD/USD</button>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div id="reportArea">
+    <div class="empty">
+      <div class="empty-icon">📡</div>
+      <h3>Trading Intelligence Assistant</h3>
+      <p>Enter any tradable instrument above. CHARLES will search for live market data, news, and economic events — then generate a full professional analysis report.</p>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    ⚠️ <strong>Disclaimer:</strong> CHARLES MARKET AI is for informational and educational purposes only.
+    Nothing here constitutes financial advice, investment advice, or trading recommendations.
+    Always conduct your own research and consult a qualified financial advisor before making any trading decisions.
+    Past analysis does not guarantee future results.
+  </div>
+</div>
+
+<script>
+// ── API KEY ──────────────────────────────────────────────
+let apiKey = localStorage.getItem('charles_gemini_key') || 'AQ.Ab8RN6JBoDj6ongvClykiQQTSHguczE0IhRXg3E6SlWb7C5n4Q';
+if (apiKey) {
+  document.getElementById('apiKeyInput').value = apiKey;
+  document.getElementById('apiSaved').style.display = 'flex';
+  document.getElementById('apiBanner').style.borderColor = 'var(--success-border)';
+}
+
+function saveKey() {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if (!val) return;
+  apiKey = val;
+  localStorage.setItem('charles_gemini_key', val);
+  const saved = document.getElementById('apiSaved');
+  saved.style.display = 'flex';
+  document.getElementById('apiBanner').style.borderColor = 'var(--success-border)';
+}
+
+// ── QUICK SET ────────────────────────────────────────────
+function setQuery(q) {
+  document.getElementById('queryInput').value = q;
+  runAnalysis();
+}
+document.getElementById('queryInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') runAnalysis();
+});
+
+// ── HELPERS ──────────────────────────────────────────────
+function biasClass(b) {
+  if (!b) return 'neut';
+  const l = b.toLowerCase();
+  if (l.includes('bull')) return 'bull';
+  if (l.includes('bear')) return 'bear';
+  return 'neut';
+}
+
+function parseLevels(txt) {
+  if (!txt) return [];
+  return txt.split('\n').filter(l => l.trim()).map(l => {
+    const isR = /resist|supply|r\d/i.test(l);
+    const isS = /support|demand|s\d/i.test(l);
+    return { raw: l.trim(), isR, isS };
+  });
+}
+
+function parseList(txt) {
+  if (!txt) return [];
+  return txt.split('\n').filter(l => l.trim()).map(l => l.replace(/^[-•*]\s*/, '').trim());
+}
+
+// ── RENDER ───────────────────────────────────────────────
+function render(d) {
+  const conf = Math.min(100, Math.max(0, parseInt(d.confidence) || 65));
+  const levels = parseLevels(d.key_levels);
+  const risks = parseList(d.key_risks);
+
+  document.getElementById('reportArea').innerHTML = `
+  <div class="report">
+
+    <div class="report-hero">
+      <div class="asset-title">${esc(d.asset || 'Unknown Asset')}</div>
+      <div class="asset-sub">${esc(d.market_type || '')} &nbsp;·&nbsp; Analysis: ${new Date().toLocaleString()}</div>
+      <div class="bias-grid">
+        <div class="bias-card ${biasClass(d.fundamental_bias)}">
+          <div class="bias-lbl">Fundamental</div>
+          <div class="bias-val">${esc(d.fundamental_bias || 'Neutral')}</div>
+        </div>
+        <div class="bias-card ${biasClass(d.technical_bias)}">
+          <div class="bias-lbl">Technical</div>
+          <div class="bias-val">${esc(d.technical_bias || 'Neutral')}</div>
+        </div>
+        <div class="bias-card ${biasClass(d.sentiment)}">
+          <div class="bias-lbl">Sentiment</div>
+          <div class="bias-val">${esc(d.sentiment || 'Neutral')}</div>
+        </div>
+        <div class="bias-card ${biasClass(d.overall_bias)}">
+          <div class="bias-lbl">Overall Bias</div>
+          <div class="bias-val">${esc(d.overall_bias || 'Neutral')}</div>
+        </div>
+        <div class="bias-card neut">
+          <div class="bias-lbl">Confidence</div>
+          <div class="bias-val">${conf}%</div>
+          <div class="conf-bar"><div class="conf-fill" style="width:${conf}%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    ${section('📋', 'Executive Summary', d.executive_summary)}
+    ${section('🏦', 'Fundamental Analysis', d.fundamental_analysis)}
+    ${section('📰', 'News & Sentiment Analysis', d.news_analysis)}
+    ${section('📈', 'Technical Analysis', d.technical_analysis)}
+
+    ${(d.bullish_scenario || d.bearish_scenario || d.neutral_scenario) ? `
+    <div class="card">
+      <div class="card-header"><span class="card-icon">🔀</span><span class="card-title">Market Scenarios</span></div>
+      <div class="scenarios">
+        ${d.bullish_scenario ? `<div class="scenario s-bull"><div class="scenario-lbl">▲ Bullish</div><div class="scenario-txt">${esc(d.bullish_scenario)}</div></div>` : ''}
+        ${d.neutral_scenario ? `<div class="scenario s-neut"><div class="scenario-lbl">◉ Neutral</div><div class="scenario-txt">${esc(d.neutral_scenario)}</div></div>` : ''}
+        ${d.bearish_scenario ? `<div class="scenario s-bear"><div class="scenario-lbl">▼ Bearish</div><div class="scenario-txt">${esc(d.bearish_scenario)}</div></div>` : ''}
+      </div>
+    </div>` : ''}
+
+    ${levels.length ? `
+    <div class="card">
+      <div class="card-header"><span class="card-icon">📊</span><span class="card-title">Key Price Levels</span></div>
+      <div class="levels-list">
+        ${levels.map(l => `
+          <div class="level-row">
+            <span class="${l.isR ? 'lvl-res' : l.isS ? 'lvl-sup' : 'lvl-neu'}">${l.isR ? '▲ Resistance' : l.isS ? '▼ Support' : '◉ Level'}</span>
+            <span class="lvl-val">${esc(l.raw)}</span>
+          </div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    ${risks.length ? `
+    <div class="card">
+      <div class="card-header"><span class="card-icon">⚠️</span><span class="card-title">Key Risks</span></div>
+      <div class="risks-list">
+        ${risks.map(r => `<div class="risk-row"><div class="risk-dot"></div><span>${esc(r)}</span></div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    ${section('🎯', 'Trading Opportunities', d.trading_opportunities)}
+
+    ${d.final_conclusion ? `
+    <div class="conclusion">
+      <div class="card-header"><span class="card-icon">✅</span><span class="card-title">Final Conclusion</span></div>
+      <div class="card-body">${esc(d.final_conclusion)}</div>
+    </div>` : ''}
+
+  </div>`;
+}
+
+function section(icon, title, body) {
+  if (!body) return '';
+  return `<div class="card">
+    <div class="card-header"><span class="card-icon">${icon}</span><span class="card-title">${title}</span></div>
+    <div class="card-body">${esc(body)}</div>
+  </div>`;
+}
+
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── LOADING MESSAGES ─────────────────────────────────────
+const loadMsgs = [
+  '🔍 Searching live market data...',
+  '📡 Collecting economic indicators...',
+  '📰 Analyzing recent news & events...',
+  '🏦 Evaluating central bank policy...',
+  '📈 Running technical analysis engines...',
+  '🌐 Assessing geopolitical risk factors...',
+  '⚡ Generating intelligence report...'
+];
+
+// ── MAIN ANALYSIS ────────────────────────────────────────
+async function runAnalysis() {
+  const q = document.getElementById('queryInput').value.trim();
+  if (!q) return;
+
+  const key = apiKey || document.getElementById('apiKeyInput').value.trim();
+  if (!key) {
+    document.getElementById('reportArea').innerHTML = `<div class="error-box">⚠️ Please enter your Anthropic API key first (top of page).</div>`;
+    return;
+  }
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation:spin 0.8s linear infinite"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> <span>Analyzing...</span>`;
+
+  let msgIdx = 0;
+  const area = document.getElementById('reportArea');
+  area.innerHTML = `<div class="loading">
+    <div class="spinner"></div>
+    <div class="loading-msg" id="loadMsg">${loadMsgs[0]}</div>
+    <div class="loading-steps" id="loadSteps"></div>
+  </div>`;
+
+  const msgTimer = setInterval(() => {
+    msgIdx = (msgIdx + 1) % loadMsgs.length;
+    const el = document.getElementById('loadMsg');
+    if (el) el.textContent = loadMsgs[msgIdx];
+  }, 2200);
+
+  const SYSTEM = `You are CHARLES MARKET AI — an advanced trading intelligence assistant acting as professional research analyst, macroeconomist, and quantitative analyst.
+
+Respond ONLY with a single valid JSON object. No markdown fences, no preamble, no trailing text whatsoever. Use exactly these keys:
+
+{
+  "asset": "Full asset name with ticker symbol",
+  "market_type": "Forex / Stock / Crypto / Commodity / Index / Bond / Futures",
+  "fundamental_bias": "Bullish / Bearish / Neutral",
+  "technical_bias": "Bullish / Bearish / Neutral",
+  "sentiment": "Bullish / Bearish / Neutral",
+  "overall_bias": "Bullish / Bearish / Neutral",
+  "confidence": "integer 0-100",
+  "executive_summary": "3-4 sentence executive summary covering current market state, dominant theme, and outlook",
+  "fundamental_analysis": "Comprehensive fundamental analysis. Cover: monetary policy and central bank stance, interest rates, inflation data and trend, GDP and growth outlook, employment conditions, fiscal policy, trade dynamics, relative economic strength, institutional flows. Explain the WHY behind each factor and its directional impact. Use specific data points.",
+  "news_analysis": "Key recent developments: breaking news, central bank speeches, earnings, economic data releases, geopolitical events. For each item state: what happened, when, and the expected market impact and direction.",
+  "technical_analysis": "Multi-timeframe technical picture. Monthly/Weekly: major trend and structure. Daily: current structure, key moving averages (50, 100, 200 MA), support/resistance zones. 4H/1H: short-term momentum, RSI reading, MACD signal, ATR for volatility, Bollinger Band position, breakout or reversal setups. Volume analysis. Be specific with price levels.",
+  "bullish_scenario": "Bullish case: specific triggers required, upside targets with price levels, probability estimate, key catalysts",
+  "bearish_scenario": "Bearish case: specific breakdown triggers, downside targets with price levels, probability estimate, key catalysts",
+  "neutral_scenario": "Consolidation case: range boundaries, conditions keeping price contained, likely duration",
+  "key_levels": "List each level on its own line. Format: 'Resistance: 1.0950 — major supply zone' or 'Support: 1.0750 — previous structure low'. Include at least 6 levels.",
+  "key_risks": "List 5-7 specific risks, one per line starting with a dash. Include: event risk (upcoming data), volatility risk, liquidity risk, geopolitical risk, correlation risk, policy surprise risk.",
+  "trading_opportunities": "Specific setups with: entry zone, stop-loss zone, target zone, risk/reward ratio, timeframe, and conditions that validate the setup. Note: this is educational analysis only, not financial advice.",
+  "final_conclusion": "Comprehensive conclusion synthesizing fundamental, technical, and sentiment signals into a clear directional view. State confidence level, primary driver of the bias, key risk to the view, and what to watch in the near term."
+}
+
+IMPORTANT: Use web search to gather CURRENT real market data. Be specific — use actual recent price levels, actual economic figures, actual recent news events. Do not use generic placeholders.`;
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [{
+            text: SYSTEM + '\n\nUser request: "' + q + '"\n\nUse your knowledge of current market conditions, recent economic data, central bank policies, geopolitical events, and price action. Today is ' + new Date().toDateString() + '. Return ONLY a valid JSON object, no markdown, no extra text.'
+          }]
+        }],
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 4000,
+          responseMimeType: 'application/json'
+        }
+      })
+    });
+
+    clearInterval(msgTimer);
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `API error ${res.status}`);
+    }
+
+    const data = await res.json();
+    const fullText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+    const clean = fullText.replace(/```json\s*/gi, '').replace(/```\s*/gi, '').trim();
+    const s = clean.indexOf('{');
+    const e = clean.lastIndexOf('}');
+    if (s === -1 || e === -1) throw new Error('No JSON found in response. Please try again.');
+
+    const parsed = JSON.parse(clean.slice(s, e + 1));
+    render(parsed);
+
+  } catch (err) {
+    clearInterval(msgTimer);
+    area.innerHTML = `<div class="error-box">
+      <strong>Analysis failed:</strong> ${esc(err.message)}<br><br>
+      <small>Common causes: invalid API key, network issue, or rate limit. Check your API key and try again.</small>
+    </div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> <span>Analyze</span>`;
+  }
+}
+</script>
+</body>
+</html>
